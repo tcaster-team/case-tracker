@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แจ้งปัญหาคะแนนสอบ — TCASter Mock Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ── TCASter CI Colors ── */
+:root {
+  --brand:       #FF6314;   /* TCASter orange */
+  --brand-dark:  #e5540a;
+  --brand-light: #fff3ee;
+  --brand-mid:   #ff8c5a;
+  --navy:        #1c2340;   /* TCASter navy */
+  --navy2:       #252d4e;
+
+  --bg:       #f6f5f2;
+  --surface:  #ffffff;
+  --surface2: #faf9f7;
+  --border:   #e6e3db;
+  --border2:  #d0cdc4;
+
+  --text:  #1a1917;
+  --text2: #5c5a55;
+  --text3: #9c9890;
+
+  --red:         #c0392b;
+  --red-light:   #fdf0ee;
+  --amber:       #d97706;
+  --amber-light: #fef3dc;
+  --blue:        #1d4ed8;
+  --blue-light:  #eff6ff;
+  --green:       #15803d;
+  --green-light: #f0fdf4;
+  --purple:      #6d28d9;
+
+  --font: 'Sarabun', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --r: 8px; --r2: 12px; --r3: 6px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow2: 0 6px 20px rgba(0,0,0,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+
+/* ── NAV ── */
+.nav {
+  background: var(--navy);
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 58px; position: sticky; top: 0; z-index: 100;
+  border-bottom: 3px solid var(--brand);
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; }
+.nav-logo {
+  width: 34px; height: 34px; background: var(--brand);
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 13px; color: #fff; font-family: var(--mono);
+  flex-shrink: 0;
+}
+.nav-title { color: #fff; font-weight: 700; font-size: 15px; }
+.nav-sub { color: rgba(255,255,255,0.5); font-size: 11px; font-family: var(--mono); letter-spacing: .04em; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab {
+  padding: 7px 16px; border-radius: 7px; font-size: 13px;
+  color: rgba(255,255,255,0.65); cursor: pointer; font-family: var(--font);
+  border: none; background: transparent; font-weight: 500; transition: all .15s;
+}
+.nav-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.nav-tab.active { color: #fff; background: var(--brand); }
+
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 20px; }
+
+/* ── SECTION BLOCKS ── */
+.section-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  margin-bottom: 0;
+  overflow: hidden;
+}
+.section-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(to right, var(--brand-light), #fff8f5);
+  border-bottom: 2px solid var(--brand);
+}
+.section-number {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--brand); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 15px; font-family: var(--mono);
+  flex-shrink: 0;
+}
+.section-title-text {
+  font-weight: 700; font-size: 15px; color: var(--navy);
+  letter-spacing: .01em;
+}
+.section-subtitle {
+  font-size: 12px; color: var(--text3); margin-left: auto; font-weight: 400;
+}
+.section-body { padding: 20px 20px 22px; }
+
+/* Divider between sections */
+.section-divider {
+  height: 10px; background: var(--bg);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* Outer card wrapper */
+.form-wrapper {
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.form-top-bar {
+  background: var(--navy);
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.form-top-title { color: #fff; font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.form-top-sub { color: rgba(255,255,255,0.5); font-size: 12px; }
+
+/* ── FORM FIELDS ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid.triple { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1/-1; }
+label { font-size: 13px; font-weight: 600; color: var(--text2); }
+label .req { color: var(--brand); margin-left: 2px; }
+input[type=text], input[type=date], input[type=email], input[type=tel], select, textarea {
+  width: 100%; padding: 9px 12px;
+  border: 1.5px solid var(--border2); border-radius: var(--r3);
+  font-family: var(--font); font-size: 14px;
+  background: var(--surface); color: var(--text);
+  transition: border-color .15s, box-shadow .15s; outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brand); box-shadow: 0 0 0 3px rgba(255,99,20,0.12);
+}
+textarea { resize: vertical; min-height: 84px; }
+.hint { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* ── SUBMIT BUTTON ── */
+.submit-area {
+  padding: 18px 20px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.submit-note { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 6px; }
+.submit-btns { display: flex; gap: 10px; }
+
+.btn-clear {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: var(--r3);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer; border: 1.5px solid var(--border2);
+  background: transparent; color: var(--text2); transition: all .15s;
+}
+.btn-clear:hover { background: var(--bg); }
+
+.btn-submit {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px; border-radius: var(--r3);
+  font-family: var(--font); font-size: 15px; font-weight: 700;
+  cursor: pointer; border: none;
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(255,99,20,0.35);
+  transition: all .15s;
+  letter-spacing: .01em;
+}
+.btn-submit:hover { background: var(--brand-dark); box-shadow: 0 6px 18px rgba(255,99,20,0.45); transform: translateY(-1px); }
+.btn-submit:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(255,99,20,0.3); }
+.btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+/* ── GENERIC BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--r3);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer; border: none; transition: all .15s;
+}
+.btn-primary { background: var(--brand); color: #fff; box-shadow: 0 2px 8px rgba(255,99,20,0.25); }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--surface2); }
+.btn-danger { background: var(--red-light); color: var(--red); border: 1px solid #f5c6c2; }
+.btn-danger:hover { background: #fbe3e0; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 4px;
+  font-size: 12px; font-weight: 600; font-family: var(--mono);
+}
+.badge-new { background: var(--blue-light); color: var(--blue); }
+.badge-processing { background: var(--amber-light); color: var(--amber); }
+.badge-done { background: var(--green-light); color: var(--green); }
+.badge-wont-fix { background: #f1f0ee; color: var(--text3); }
+.badge-type-missing { background: var(--red-light); color: var(--red); }
+.badge-type-wrong { background: var(--amber-light); color: var(--amber); }
+.badge-type-other { background: #f0f0ff; color: var(--purple); }
+
+/* ── CARD ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); box-shadow: var(--shadow); }
+.card-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; gap: 8px; color: var(--navy);
+}
+.card-body { padding: 20px; }
+
+/* ── KPI ── */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 14px 16px; box-shadow: var(--shadow);
+  border-top: 3px solid var(--brand);
+}
+.kpi-label { font-size: 12px; color: var(--text3); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.kpi-val { font-size: 30px; font-weight: 700; font-family: var(--mono); line-height: 1.1; color: var(--navy); }
+.kpi-val.orange { color: var(--brand); }
+.kpi-val.amber { color: var(--amber); }
+.kpi-val.green { color: var(--green); }
+.kpi-val.red { color: var(--red); }
+.kpi-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 16px; padding: 12px 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); box-shadow: var(--shadow);
+}
+.filter-bar label { font-size: 12px; color: var(--text3); white-space: nowrap; font-weight: 600; }
+.filter-bar select, .filter-bar input[type=text] { padding: 6px 10px; font-size: 13px; flex: 1; min-width: 120px; }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: var(--surface2); padding: 10px 12px;
+  text-align: left; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--text2); border-bottom: 2px solid var(--border); white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:hover { background: var(--brand-light); }
+tbody td { padding: 10px 12px; vertical-align: middle; }
+.td-id { font-family: var(--mono); font-size: 12px; color: var(--text3); }
+.td-name { font-weight: 600; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  padding: 12px 18px; border-radius: var(--r);
+  font-size: 13px; font-family: var(--font);
+  box-shadow: var(--shadow2); z-index: 999;
+  display: none; max-width: 380px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-left: 4px solid var(--brand);
+}
+.toast.show { display: block; animation: slideUp .2s; }
+.toast.error { border-left-color: var(--red); }
+.toast.success { border-left-color: var(--green); }
+@keyframes slideUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); z-index: 200;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: var(--r2);
+  width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto;
+  box-shadow: var(--shadow2);
+}
+.modal-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+  border-left: 4px solid var(--brand);
+}
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text3); }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--surface); }
+
+.detail-row { display: grid; grid-template-columns: 150px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.detail-row:last-child { border-bottom: none; }
+.detail-label { color: var(--text3); font-weight: 600; }
+.detail-val { color: var(--text); }
+
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--brand); transition: width .3s; }
+
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+
+.pareto-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.pareto-label { min-width: 160px; color: var(--text2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pareto-bar-wrap { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.pareto-bar-fill { height: 100%; border-radius: 4px; }
+.pareto-count { min-width: 36px; text-align: right; font-family: var(--mono); font-size: 12px; color: var(--text3); }
+.pareto-pct { min-width: 40px; text-align: right; font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+
+
+
+@media (max-width: 640px) {
+  .form-grid, .form-grid.triple { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .submit-area { flex-direction: column; align-items: flex-end; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">CT</div>
+    <div>
+      <div class="nav-title">Case Tracker</div>
+      <div class="nav-sub">Mock Exam TCASter</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <span style="color:#fff;font-weight:700;font-size:14px;">📝 แบบฟอร์มแจ้งปัญหาคะแนนสอบ</span>
+    </div>
+</nav>
+
+<!-- ════════ FORM TAB ════════ -->
+<div id="view-form" class="page">
+  <div class="form-wrapper">
+
+    <!-- Top bar -->
+    <div class="form-top-bar">
+      <div class="form-top-title">
+        <span style="font-size:18px;">📝</span>
+        แบบฟอร์มแจ้งปัญหาคะแนนสอบ
+      </div>
+      <div class="form-top-sub">ช่องที่มี <span style="color:var(--brand);font-weight:700;">*</span> จำเป็นต้องกรอก</div>
+    </div>
+
+    <!-- ── SECTION 1 ── -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-number">1</div>
+        <div class="section-title-text">ข้อมูลนักเรียน</div>
+        <div class="section-subtitle">กรอกข้อมูลเพื่อให้ทีมติดต่อกลับได้ถูกต้อง</div>
+      </div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>เลขบัตรประชาชน / ID นักเรียน <span class="req">*</span></label>
+            <input type="text" id="f-id" placeholder="เช่น 1100100000000" maxlength="20">
+          </div>
+          <div class="form-group">
+            <label>ชื่อ-นามสกุล <span class="req">*</span></label>
+            <input type="text" id="f-name" placeholder="เช่น สมชาย ใจดี">
+          </div>
+          <div class="form-group">
+            <label>ชื่อ LINE</label>
+            <input type="text" id="f-line" placeholder="เช่น seagame">
+          </div>
+          <div class="form-group">
+            <label>อีเมลสำหรับแจ้งกลับ</label>
+            <input type="email" id="f-email" placeholder="เช่น somchai@email.com">
+          </div>
+          <div class="form-group">
+            <label>เบอร์โทรติดต่อ</label>
+            <input type="tel" id="f-phone" placeholder="เช่น 089-000-0000">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── SECTION 2 ── -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-number">2</div>
+        <div class="section-title-text">รายละเอียดปัญหา</div>
+        <div class="section-subtitle">ระบุให้ชัดเจนเพื่อให้ทีมแก้ไขได้รวดเร็ว</div>
+      </div>
+      <div class="section-body">
+        <div class="form-grid triple">
+          <div class="form-group">
+            <label>รอบสอบ <span class="req">*</span></label>
+            <select id="f-round">
+              <option value="">— เลือกรอบสอบ —</option>
+              <optgroup label="TGAT / TPAT / A-Level">
+                <option>TGAT/TPAT/A-Level — สิงหาคม 2569 (Onsite)</option>
+                <option>TGAT/TPAT/A-Level — สิงหาคม 2569 (Online)</option>
+                <option>TGAT/TPAT — ตุลาคม 2569 (Onsite)</option>
+                <option>TGAT/TPAT — ตุลาคม 2569 (Online)</option>
+                <option>A-Level — มกราคม 2570 (Onsite)</option>
+                <option>A-Level — มกราคม 2570 (Online)</option>
+              </optgroup>
+              <optgroup label="TU">
+                <option>TU1 — กันยายน 2569 (Onsite)</option>
+                <option>TU1 — กันยายน 2569 (Online)</option>
+                <option>TU2 — ธันวาคม 2569 (Onsite)</option>
+                <option>TU2 — ธันวาคม 2569 (Online)</option>
+              </optgroup>
+              <optgroup label="MWIT">
+                <option>MWIT — กันยายน 2569 (Onsite)</option>
+                <option>MWIT — กันยายน 2569 (Online)</option>
+              </optgroup>
+              <option>อื่น ๆ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>วิชาที่มีปัญหา <span class="req">*</span></label>
+            <select id="f-subject">
+              <option value="">— เลือกวิชา —</option>
+              <optgroup label="TGAT / TPAT">
+                <option>TGAT ความถนัดทั่วไป</option>
+                <option>TPAT ความถนัดแพทย์</option>
+                <option>TPAT ความถนัดทางวิทยาศาสตร์ฯ</option>
+              </optgroup>
+              <optgroup label="A-Level">
+                <option>A-Level วิชาภาษาไทย</option>
+                <option>A-Level วิชาสังคมศึกษา</option>
+                <option>A-Level วิชาภาษาอังกฤษ</option>
+                <option>A-Level วิชาคณิตศาสตร์ประยุกต์ 1</option>
+                <option>A-Level วิชาคณิตศาสตร์ประยุกต์ 2</option>
+                <option>A-Level วิชาฟิสิกส์</option>
+                <option>A-Level วิชาเคมี</option>
+                <option>A-Level วิชาชีววิทยา</option>
+                <option>A-Level วิทยาศาสตร์ประยุกต์</option>
+                <option>A-Level วิชาภาษาต่างประเทศ (ภาษาจีน)</option>
+                <option>A-Level วิชาภาษาต่างประเทศ (ภาษาฝรั่งเศส)</option>
+                <option>A-Level วิชาภาษาต่างประเทศ (ภาษาเยอรมัน)</option>
+                <option>A-Level วิชาภาษาต่างประเทศ (ภาษาญี่ปุ่น)</option>
+                <option>A-Level วิชาภาษาต่างประเทศ (ภาษาเกาหลี)</option>
+                <option>A-Level วิชาภาษาต่างประเทศ (ภาษาสเปน)</option>
+              </optgroup>
+              <option>อื่น ๆ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ประเภทปัญหา <span class="req">*</span></label>
+            <select id="f-type">
+              <option value="">— เลือกประเภท —</option>
+              <option value="missing">คะแนนหาย / ไม่แสดงคะแนน</option>
+              <option value="wrong">คะแนนผิด / ไม่ตรงกับที่ควรได้</option>
+              <option value="other">อื่น ๆ</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="form-group">
+            <label>คะแนนที่ได้รับ (ถ้าทราบ)</label>
+            <input type="text" id="f-score-got" placeholder="เช่น 85 หรือ ไม่แสดง">
+          </div>
+          <div class="form-group">
+            <label>คะแนนที่ควรได้ (ถ้าทราบ)</label>
+            <input type="text" id="f-score-expected" placeholder="เช่น 120">
+          </div>
+        </div>
+        <div class="form-group full" style="margin-top:14px;">
+          <label>รายละเอียดเพิ่มเติม</label>
+          <textarea id="f-detail" placeholder="อธิบายเพิ่มเติม เช่น คะแนนสอบไม่ถูกต้อง"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── SECTION 3 ── -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-number">3</div>
+        <div class="section-title-text">วันที่แจ้งเคส</div>
+      </div>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>วันที่แจ้ง</label>
+            <input type="date" id="f-date">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SUBMIT ── -->
+    <div class="submit-area">
+      <div class="submit-note">
+        <span style="font-size:16px;">📧</span>
+        ข้อมูลจะถูกบันทึกและแสดงในหน้า Dashboard และรายการเคส
+      </div>
+      <div class="submit-btns">
+        <button class="btn-clear" onclick="clearForm()">ล้างฟอร์ม</button>
+        <button class="btn-submit" id="submit-btn" onclick="submitCase()">
+          <span>✉</span> บันทึกเคส
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /form-wrapper -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+
+
+
+const STATUS_LABELS = { new:'รับแจ้ง', processing:'กำลังแก้', done:'แก้ไขแล้ว', 'wont-fix':'ยกเลิก' };
+const STATUS_CLASS  = { new:'badge-new', processing:'badge-processing', done:'badge-done', 'wont-fix':'badge-wont-fix' };
+const TYPE_LABELS   = { missing:'คะแนนหาย', wrong:'คะแนนผิด', other:'อื่น ๆ' };
+const TYPE_CLASS    = { missing:'badge-type-missing', wrong:'badge-type-wrong', other:'badge-type-other' };
+let CASES = [];
+
+function loadCases() { try { CASES = JSON.parse(localStorage.getItem('ct_cases_v2')||'[]'); } catch(e) { CASES = []; } }
+function saveCases() { localStorage.setItem('ct_cases_v2', JSON.stringify(CASES)); }
+function nextId() {
+  const n = (CASES.length ? Math.max(...CASES.map(c => parseInt((c.caseNum||'CT-0000').slice(3))||0)) : 0) + 1;
+  return 'CT-' + String(n).padStart(4,'0');
+}
+function today() { return new Date().toISOString().slice(0,10); }
+
+
+
+
+
+function clearForm() {
+  ['f-id','f-name','f-line','f-email','f-phone','f-round','f-subject','f-type','f-score-got','f-score-expected','f-detail'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    if (el.tagName==='SELECT') el.selectedIndex = 0; else el.value = '';
+  });
+  document.getElementById('f-date').value = today();
+}
+
+async function submitCase() {
+  const id      = document.getElementById('f-id').value.trim();
+  const name    = document.getElementById('f-name').value.trim();
+  const round   = document.getElementById('f-round').value;
+  const subject = document.getElementById('f-subject').value;
+  const type    = document.getElementById('f-type').value;
+  if (!id || !name || !round || !subject || !type) {
+    showToast('⚠️ กรุณากรอกข้อมูลที่จำเป็นให้ครบ (ช่องที่มี *)', 'error'); return;
+  }
+
+  const c = {
+    caseNum:       nextId(),
+    studentId:     id,
+    studentName:   name,
+    lineId:        document.getElementById('f-line').value.trim(),
+    email:         document.getElementById('f-email').value.trim(),
+    phone:         document.getElementById('f-phone').value.trim(),
+    round, subject, type,
+    scoreGot:      document.getElementById('f-score-got').value.trim(),
+    scoreExpected: document.getElementById('f-score-expected').value.trim(),
+    detail:        document.getElementById('f-detail').value.trim(),
+    date:          document.getElementById('f-date').value || today(),
+    status: 'new', note: '', createdAt: new Date().toISOString()
+  };
+  CASES.push(c); saveCases();
+
+  // ── Send email ──
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = '⏳ กำลังส่ง...';
+
+  showToast(`✅ บันทึกเคส ${c.caseNum} เรียบร้อยแล้วค่ะ`, 'success');
+
+  clearForm();
+  btn.disabled = false; btn.innerHTML = '<span>✉</span> บันทึกเคส';
+}
+
+
+
+
+
+
+
+
+
+
+
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' '+type : '');
+  clearTimeout(t._to);
+  t._to = setTimeout(()=>t.classList.remove('show'), 4500);
+}
+
+document.getElementById('f-date').value = today();
+document.getElementById('modal').addEventListener('click', e => { if (e.target===e.currentTarget) closeModal(); });
+loadCases();
+</script>
+</body>
+</html>
